@@ -1,0 +1,608 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dukaan Dost — Voice-First Kirana Assistant (Python)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { background-color: #EAF4FD; color: #1E1E2E; font-family: system-ui, -apple-system, sans-serif; }
+  </style>
+</head>
+<body class="bg-[#EAF4FD] text-[#1E1E2E] antialiased pb-32">
+  <!-- Top Header -->
+  <header class="sticky top-0 z-20 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
+    <div class="max-w-md mx-auto px-4 py-3">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <div class="w-11 h-11 rounded-2xl bg-[#B9A7F0] text-[#1E1E2E] flex items-center justify-center font-extrabold text-lg shadow-sm">DD</div>
+          <div>
+            <h1 class="text-base font-extrabold leading-tight text-[#1E1E2E]">Dukaan Dost (Python)</h1>
+            <p class="text-xs font-medium text-slate-600">Namaste! Aaj dukaan kaise chal rahi hai?</p>
+          </div>
+        </div>
+        <button id="demoDrawerBtn" type="button" class="min-h-[48px] px-3 rounded-2xl bg-[#EAF4FD] border border-slate-300 text-[#1E1E2E] font-semibold text-xs flex items-center gap-1.5 hover:bg-slate-200/70 transition">
+          ⚙️ Demo
+        </button>
+      </div>
+
+      <!-- Controls & Pills -->
+      <div class="mt-2.5 flex flex-wrap items-center justify-between gap-2">
+        <label class="flex items-center gap-1.5 text-xs font-bold text-[#1E1E2E]">
+          <span>Bhasha:</span>
+          <select id="langSelect" class="min-h-[48px] px-3 rounded-xl bg-white border border-slate-300 text-xs font-bold text-[#1E1E2E]">
+            <option value="hinglish">Hinglish</option>
+            <option value="hindi">Hindi (हिन्दी)</option>
+            <option value="english">English</option>
+            <option value="marathi">Marathi (मराठी)</option>
+            <option value="punjabi">Punjabi (ਪੰਜਾਬੀ)</option>
+            <option value="gujarati">Gujarati (ગુજરાતી)</option>
+          </select>
+        </label>
+
+        <div class="flex items-center gap-1.5 flex-wrap">
+          <span id="micPill" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full text-[11px] font-bold border bg-slate-100 border-slate-300 text-slate-800">
+            🎙️ Mic Ready
+          </span>
+          <span class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full text-[11px] font-bold bg-emerald-50 border border-emerald-300 text-emerald-950">
+            📡 Offline Mode
+          </span>
+          <span class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full text-[11px] font-bold bg-purple-100 border border-purple-300 text-purple-950">
+            🛡️ E2EE Local
+          </span>
+        </div>
+      </div>
+
+      {% if not has_api_keys %}
+      <div class="mt-2 bg-[#FFD95A] border border-amber-400 px-3 py-2 rounded-xl flex items-center justify-between gap-2 text-xs font-semibold text-[#1E1E2E]">
+        <span>🔑 <strong>Wispr / LLM API key not set</strong> — Running in Zero-Key Local Mode</span>
+        <span class="px-2 py-0.5 rounded-md bg-white/80 text-[11px] font-bold shrink-0">Local Safe</span>
+      </div>
+      {% endif %}
+    </div>
+  </header>
+
+  <main class="max-w-md mx-auto px-4 pt-4 space-y-4">
+    <!-- TAB 1: COUNTER HOME -->
+    <div id="tab-counter" class="tab-content space-y-4">
+      <!-- Quick Action Cards -->
+      <section class="grid grid-cols-2 gap-3">
+        <button type="button" onclick="switchTab('products')" class="min-h-[112px] p-4 rounded-3xl bg-white border border-slate-200 shadow-sm text-left flex flex-col justify-between hover:border-[#B9A7F0] transition">
+          <div class="w-11 h-11 rounded-2xl bg-[#EAF4FD] flex items-center justify-center text-[#1E1E2E] text-xl">📦</div>
+          <div>
+            <div class="font-extrabold text-sm text-[#1E1E2E]">Multi-Vocal Help</div>
+            <div class="text-xs text-slate-600 mt-0.5">6 Languages, Kothimbir, Rates</div>
+          </div>
+        </button>
+
+        <button type="button" onclick="switchTab('udhaar')" class="min-h-[112px] p-4 rounded-3xl bg-white border border-slate-200 shadow-sm text-left flex flex-col justify-between hover:border-[#B9A7F0] transition">
+          <div class="w-11 h-11 rounded-2xl bg-[#FFD95A] flex items-center justify-center text-[#1E1E2E] text-xl">📖</div>
+          <div>
+            <div class="font-extrabold text-sm text-[#1E1E2E]">Udhaar Ledger</div>
+            <div class="text-xs text-slate-600 mt-0.5">Khata balances & WhatsApp pdf</div>
+          </div>
+        </button>
+      </section>
+
+      <!-- Ledger Summary Strip -->
+      <section class="grid grid-cols-2 gap-2.5 bg-white p-3.5 rounded-3xl border border-slate-200 shadow-sm">
+        <div class="p-3 rounded-2xl bg-[#EAF4FD]">
+          <div class="text-[11px] font-bold text-slate-700">↗️ Today's Credit</div>
+          <div id="metricCredit" class="text-lg font-extrabold text-[#1E1E2E] mt-1">₹1,450</div>
+        </div>
+        <div class="p-3 rounded-2xl bg-[#EAF4FD]">
+          <div class="text-[11px] font-bold text-slate-700">↙️ Payments Received</div>
+          <div id="metricPayments" class="text-lg font-extrabold text-[#1E1E2E] mt-1">₹1,000</div>
+        </div>
+        <div class="p-3 rounded-2xl bg-slate-100">
+          <div class="text-[11px] font-bold text-slate-700">Total Outstanding</div>
+          <div id="metricOutstanding" class="text-lg font-extrabold text-[#1E1E2E] mt-1">₹8,450</div>
+        </div>
+        <div class="p-3 rounded-2xl bg-[#FFD95A]/60 border border-amber-300">
+          <div class="text-[11px] font-bold text-[#1E1E2E]">Pending Confirmations</div>
+          <div id="metricPending" class="text-lg font-extrabold text-[#1E1E2E] mt-1">1</div>
+        </div>
+      </section>
+
+      <!-- Pending Confirmation Cards -->
+      <section id="pendingSection" class="bg-[#FFD95A]/40 border-2 border-[#FFD95A] rounded-3xl p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 id="pendingHeader" class="text-sm font-extrabold text-[#1E1E2E] flex items-center gap-1.5">
+            ⚠️ Confirm Before Saving
+          </h2>
+          <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-white text-[#1E1E2E]">Manual Gate</span>
+        </div>
+        <div id="pendingContainer" class="space-y-2.5"></div>
+      </section>
+
+      <!-- Transcript & Voice Card -->
+      <section class="bg-white rounded-3xl p-4 border border-slate-200 shadow-sm space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-extrabold text-[#1E1E2E]">Live Voice Transcript & Response Card</h2>
+          <button id="speakBtn" type="button" class="min-h-[48px] px-3 rounded-2xl bg-[#EAF4FD] text-[#1E1E2E] font-bold text-xs flex items-center gap-1.5">
+            🔊 Speak
+          </button>
+        </div>
+
+        <label class="block text-xs font-bold text-slate-700">Editable Transcript</label>
+        <textarea id="transcriptInput" rows="2" class="w-full p-3 rounded-2xl border border-slate-300 bg-slate-50 text-sm font-medium text-[#1E1E2E]" placeholder="Boliye ya transcript likhiye (e.g. Mala kothimbir pahije)...">Ramesh bhai ke liye ye paanch sau ka samaan khate mein daal do.</textarea>
+
+        <div class="flex gap-2">
+          <button id="parseBtn" type="button" class="flex-1 min-h-[48px] rounded-2xl bg-[#B9A7F0] text-[#1E1E2E] font-extrabold text-xs px-4">
+            Parse & Validate Intent
+          </button>
+          <button id="openDemoBtn" type="button" class="min-h-[48px] rounded-2xl bg-[#EAF4FD] border border-slate-300 text-[#1E1E2E] font-bold text-xs px-3.5">
+            Sample Prompts
+          </button>
+        </div>
+
+        <!-- Ambiguous Card -->
+        <div id="ambiguousCard" class="p-3.5 rounded-2xl bg-[#FFD95A]/50 border border-amber-400 space-y-2 hidden">
+          <div id="ambiguousQuestion" class="text-xs font-extrabold text-[#1E1E2E]"></div>
+          <div id="ambiguousOptions" class="space-y-2"></div>
+        </div>
+
+        <!-- Matched Product Card -->
+        <div id="matchedProductCard" class="p-3.5 rounded-2xl bg-[#EAF4FD] border border-blue-200 hidden flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <span id="matchedEmoji" class="text-2xl">🌿</span>
+            <div>
+              <div id="matchedName" class="text-xs font-extrabold text-[#1E1E2E]">Product</div>
+              <div id="matchedPrice" class="text-[11px] text-slate-700">Category • Rate</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Spoken Response Card -->
+        <div class="p-3.5 rounded-2xl bg-[#1E1E2E] text-white space-y-1">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-[#B9A7F0]">Dukaan Dost Reply</div>
+          <p id="replyText" class="text-sm font-semibold leading-snug">Boliye, Dukaan Dost sun raha hai.</p>
+        </div>
+
+        <pre id="jsonOutput" class="hidden p-3 rounded-2xl bg-slate-100 text-[11px] overflow-x-auto text-slate-800"></pre>
+      </section>
+
+      <!-- Activity History -->
+      <section class="bg-white rounded-3xl p-4 border border-slate-200 shadow-sm space-y-2.5">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-extrabold text-[#1E1E2E]">Recent Activity</h2>
+          <button id="resetBtn" type="button" class="text-xs font-bold text-slate-600 hover:text-[#1E1E2E] min-h-[48px] px-2">
+            🔄 Reset Demo
+          </button>
+        </div>
+        <ul id="activityList" class="space-y-2"></ul>
+      </section>
+    </div>
+
+    <!-- TAB 2: MULTI-VOCAL HELP -->
+    <div id="tab-products" class="tab-content space-y-3 hidden">
+      <section class="bg-white rounded-3xl p-4 border border-slate-200 shadow-sm space-y-3">
+        <div class="flex items-center gap-2">
+          <span class="text-xl">📦</span>
+          <h2 class="text-base font-extrabold text-[#1E1E2E]">Multi-Vocal Product Alias Search</h2>
+        </div>
+        <p class="text-xs text-slate-600">Supports Marathi (Kothimbir), Hindi (Dhaniya), Gujarati (Lot), Punjabi (Gur), and English.</p>
+        <input id="productSearchInput" type="text" placeholder="Search kothimbir, dhaniya, atta, aloo, gur..." class="w-full min-h-[48px] px-3.5 rounded-2xl border border-slate-300 bg-slate-50 text-sm text-[#1E1E2E]" />
+        
+        <div id="productCatalogContainer" class="space-y-2.5"></div>
+      </section>
+    </div>
+
+    <!-- TAB 3: UDHAAR LEDGER -->
+    <div id="tab-udhaar" class="tab-content space-y-4 hidden">
+      <form id="stageUdhaarForm" class="bg-white rounded-3xl p-4 border border-slate-200 shadow-sm space-y-3">
+        <div class="flex items-center gap-2">
+          <span class="text-xl">📖</span>
+          <h2 class="text-base font-extrabold text-[#1E1E2E]">Stage Udhaar / Khata Entry</h2>
+        </div>
+        <input id="formCustName" type="text" placeholder="Grahak ka naam (e.g., Ramesh)" required class="w-full min-h-[48px] px-3.5 rounded-2xl border border-slate-300 bg-slate-50 text-sm text-[#1E1E2E]" />
+        <input id="formCustPhone" type="tel" placeholder="Mobile number (optional)" class="w-full min-h-[48px] px-3.5 rounded-2xl border border-slate-300 bg-slate-50 text-sm text-[#1E1E2E]" />
+        <input id="formCustAmount" type="number" min="1" placeholder="Rakam ₹ mein (e.g., 500)" required class="w-full min-h-[48px] px-3.5 rounded-2xl border border-slate-300 bg-slate-50 text-sm text-[#1E1E2E]" />
+        <button type="submit" class="w-full min-h-[48px] rounded-2xl bg-[#B9A7F0] text-[#1E1E2E] font-extrabold text-xs">
+          ➕ Stage Entry for Confirmation
+        </button>
+      </form>
+
+      <!-- Customer Balances -->
+      <div class="bg-white rounded-3xl p-4 border border-slate-200 shadow-sm space-y-2.5">
+        <h3 class="text-sm font-extrabold text-[#1E1E2E] flex items-center gap-2">👥 Customer Khata Balances</h3>
+        <div id="customerListContainer" class="space-y-2"></div>
+      </div>
+    </div>
+
+    <!-- TAB 4: SAFETY -->
+    <div id="tab-safety" class="tab-content space-y-4 hidden">
+      <section class="bg-white rounded-3xl p-4 border border-slate-200 shadow-sm space-y-4">
+        <div class="flex items-center gap-2">
+          <span class="text-xl">🛡️</span>
+          <h2 class="text-base font-extrabold text-[#1E1E2E]">Safety, Security & Architecture</h2>
+        </div>
+
+        <div class="space-y-3 text-xs text-slate-700">
+          <div class="p-3.5 rounded-2xl bg-[#EAF4FD] border border-blue-200 space-y-1">
+            <div class="font-extrabold text-[#1E1E2E]">🔒 1. Local-First Privacy (E2EE / Zero Cloud Leak)</div>
+            <p>Audio processing is contained inside browser session or local Python backend. Customer names and monetary ledgers remain inside local memory / device storage.</p>
+          </div>
+
+          <div class="p-3.5 rounded-2xl bg-[#EAF4FD] border border-blue-200 space-y-1">
+            <div class="font-extrabold text-[#1E1E2E]">📋 2. Manual Confirmation Gate (LLM Writes NO DB)</div>
+            <p>The parser ONLY outputs structured JSON (intent, entities, confidence). Ledger transactions are staged in a pending queue and executed ONLY when confirmed by shopkeeper.</p>
+          </div>
+
+          <div class="p-3.5 rounded-2xl bg-[#EAF4FD] border border-blue-200 space-y-1">
+            <div class="font-extrabold text-[#1E1E2E]">🧮 3. SQL Injection & Amount Sanitization</div>
+            <p>All numbers are extracted via deterministic regex tokenizers mapping phrases like "paanch sau" to numeric values (500) safely.</p>
+          </div>
+
+          <div class="p-3.5 rounded-2xl bg-[#EAF4FD] border border-blue-200 space-y-1">
+            <div class="font-extrabold text-[#1E1E2E]">⚡ 4. Zero-Key Fallback Guarantee</div>
+            <p>Runs cleanly without any API keys configured, utilizing browser Web Speech API & local Python NLU rules.</p>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Floating Push-to-Talk Button -->
+  <div class="fixed bottom-20 left-0 right-0 z-30 px-4">
+    <div class="max-w-md mx-auto">
+      <button id="pttBtn" type="button" class="w-full min-h-[56px] px-5 rounded-3xl shadow-lg font-extrabold text-sm flex items-center justify-center gap-2.5 border bg-[#B9A7F0] border-purple-400 text-[#1E1E2E]">
+        🎙️ <span>Boliye, Dukaan Dost sun raha hai.</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Bottom Navigation Tabs -->
+  <footer class="fixed bottom-0 left-0 right-0 z-30 bg-white border-t border-slate-200 py-2 px-4">
+    <div class="max-w-md mx-auto grid grid-cols-4 gap-1">
+      <button type="button" onclick="switchTab('counter')" id="nav-counter" class="nav-btn min-h-[48px] rounded-2xl font-bold text-xs flex flex-col items-center justify-center gap-0.5 bg-[#B9A7F0] text-[#1E1E2E]">
+        📱 <span>Counter</span>
+      </button>
+      <button type="button" onclick="switchTab('products')" id="nav-products" class="nav-btn min-h-[48px] rounded-2xl font-bold text-xs flex flex-col items-center justify-center gap-0.5 text-slate-600 hover:bg-slate-100">
+        📦 <span>Multi-Vocal</span>
+      </button>
+      <button type="button" onclick="switchTab('udhaar')" id="nav-udhaar" class="nav-btn min-h-[48px] rounded-2xl font-bold text-xs flex flex-col items-center justify-center gap-0.5 text-slate-600 hover:bg-slate-100">
+        📖 <span>Udhaar</span>
+      </button>
+      <button type="button" onclick="switchTab('safety')" id="nav-safety" class="nav-btn min-h-[48px] rounded-2xl font-bold text-xs flex flex-col items-center justify-center gap-0.5 text-slate-600 hover:bg-slate-100">
+        🛡️ <span>Safety</span>
+      </button>
+    </div>
+  </footer>
+
+  <!-- Demo Drawer -->
+  <div id="demoDrawer" class="fixed inset-0 z-40 bg-black/45 flex items-end justify-center p-3 hidden">
+    <div class="w-full max-w-md bg-white rounded-3xl p-4 border border-slate-200 shadow-xl space-y-3 max-h-[85vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h2 class="text-sm font-extrabold text-[#1E1E2E]">✨ Demo Transcripts & Test Cases</h2>
+        <button id="closeDemoBtn" class="min-h-[48px] min-w-[48px] rounded-2xl bg-slate-100 font-bold text-[#1E1E2E]">✕</button>
+      </div>
+      <div id="demoScenariosList" class="space-y-2"></div>
+    </div>
+  </div>
+
+  <script>
+    const productsData = {{ products | tojson }};
+    let appState = {};
+    let isListening = false;
+    let recognition = null;
+
+    const DEMO_SCENARIOS = [
+      { label: 'Marathi Product Help ("Mala kothimbir pahije")', transcript: 'Mala kothimbir pahije. Dukaan Dost, ye kya maang rahe hain?', lang: 'marathi', tag: 'Flow A • ≥0.85 Conf.' },
+      { label: 'Ambiguous Dhaniya ("Dhaniya chahiye")', transcript: 'Dhaniya chahiye bhaiya, jaldi de do.', lang: 'hinglish', tag: 'Clarify Leaves vs Seeds' },
+      { label: 'Hinglish Udhaar ("Ye paanch sau ka samaan khate mein daal do")', transcript: 'Ramesh bhai ke liye ye paanch sau ka samaan khate mein daal do.', lang: 'hinglish', tag: 'Udhaar • 500' },
+      { label: 'Payment Received ("Sunita ne one thousand cash diya")', transcript: 'Sunita ji ne aaj one thousand cash diya khata kam karne ke liye.', lang: 'hinglish', tag: 'Payment • 1000' },
+      { label: 'Punjabi / Gujarati Mix ("Gur kitne da hai")', transcript: 'Gur kitne da hai veere, ek kilo chahida hai.', lang: 'punjabi', tag: 'Product • Gur' }
+    ];
+
+    async function fetchState() {
+      const res = await fetch('/api/state');
+      appState = await res.json();
+      renderUI();
+    }
+
+    function renderUI() {
+      document.getElementById('metricCredit').textContent = `₹${appState.today_credit.toLocaleString('en-IN')}`;
+      document.getElementById('metricPayments').textContent = `₹${appState.payments_received.toLocaleString('en-IN')}`;
+      document.getElementById('metricOutstanding').textContent = `₹${appState.total_outstanding.toLocaleString('en-IN')}`;
+      document.getElementById('metricPending').textContent = appState.pending_actions.length;
+
+      // Render Pending Actions
+      const pendingContainer = document.getElementById('pendingContainer');
+      const pendingSection = document.getElementById('pendingSection');
+      if (appState.pending_actions.length === 0) {
+        pendingSection.classList.add('hidden');
+      } else {
+        pendingSection.classList.remove('hidden');
+        document.getElementById('pendingHeader').textContent = `⚠️ Confirm Before Saving (${appState.pending_actions.length})`;
+        pendingContainer.innerHTML = appState.pending_actions.map(item => `
+          <div class="bg-white rounded-2xl p-3.5 border border-amber-300 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-extrabold uppercase tracking-wide px-2 py-0.5 rounded-md bg-[#B9A7F0]/40 text-[#1E1E2E]">
+                ${item.type === 'ADD_UDHAAR' ? 'Add Udhaar' : 'Record Payment'}
+              </span>
+              <span class="text-xs font-semibold text-slate-600">${item.createdAt}</span>
+            </div>
+            <div class="text-base font-extrabold text-[#1E1E2E]">
+              ${item.customerName} — ₹${item.amount.toLocaleString('en-IN')}
+            </div>
+            <p class="text-xs text-slate-600 italic">"${item.sourceTranscript}"</p>
+            <div class="grid grid-cols-2 gap-2 pt-1">
+              <button onclick="confirmAction('${item.id}')" class="min-h-[48px] rounded-2xl bg-[#B9A7F0] hover:bg-purple-300 text-[#1E1E2E] font-extrabold text-xs">
+                ✓ Confirm & Save
+              </button>
+              <button onclick="rejectAction('${item.id}')" class="min-h-[48px] rounded-2xl bg-slate-100 hover:bg-slate-200 text-[#1E1E2E] font-bold text-xs">
+                ✕ Cancel
+              </button>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      // Render Activity History
+      const activityList = document.getElementById('activityList');
+      activityList.innerHTML = appState.activities.slice(0, 5).map(act => `
+        <li class="p-3 rounded-2xl bg-[#EAF4FD]/70 border border-slate-200/80 flex items-center justify-between gap-2 text-xs">
+          <span class="font-semibold text-[#1E1E2E]">${act.summary}</span>
+          <span class="text-[11px] font-medium text-slate-600 shrink-0">${act.timestamp}</span>
+        </li>
+      `).join('');
+
+      // Render Customer List
+      const customerListContainer = document.getElementById('customerListContainer');
+      customerListContainer.innerHTML = appState.customers.map(cust => `
+        <div class="p-3.5 rounded-2xl bg-[#EAF4FD] flex items-center justify-between">
+          <div>
+            <div class="text-sm font-extrabold text-[#1E1E2E]">${cust.name}</div>
+            <div class="text-xs text-slate-600">${cust.phone}</div>
+          </div>
+          <div class="text-right">
+            <div class="text-sm font-extrabold text-[#1E1E2E]">₹${cust.balance.toLocaleString('en-IN')}</div>
+            <div class="text-[10px] font-bold text-rose-700">Udhaar Outstanding</div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderCatalog(filterText = '') {
+      const container = document.getElementById('productCatalogContainer');
+      const filtered = productsData.filter(p => {
+        if (p.id === 'dhaniya_ambiguous') return false;
+        if (!filterText) return true;
+        const q = filterText.toLowerCase();
+        return p.standardName.toLowerCase().includes(q) || p.regionalNames.some(r => r.toLowerCase().includes(q));
+      });
+
+      container.innerHTML = filtered.map(p => `
+        <div class="p-3.5 rounded-2xl bg-[#EAF4FD]/70 border border-slate-200 flex items-center justify-between gap-2">
+          <div>
+            <div class="text-sm font-extrabold text-[#1E1E2E]">${p.emoji} ${p.standardName}</div>
+            <div class="text-xs text-slate-700 mt-0.5">${p.category} • <span class="font-bold">${p.unitPrice}</span></div>
+            <div class="text-[11px] text-slate-600 mt-1">Regional: ${p.regionalNames.join(' • ')}</div>
+          </div>
+          <button onclick="speakRate('${p.standardName}', '${p.unitPrice}')" class="min-h-[48px] px-3.5 rounded-2xl bg-[#B9A7F0] text-[#1E1E2E] font-bold text-xs shrink-0">
+            Speak Rate
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+      document.querySelectorAll('.nav-btn').forEach(el => {
+        el.classList.remove('bg-[#B9A7F0]', 'text-[#1E1E2E]');
+        el.classList.add('text-slate-600');
+      });
+
+      document.getElementById(`tab-${tabName}`).classList.remove('hidden');
+      const activeNav = document.getElementById(`nav-${tabName}`);
+      activeNav.classList.add('bg-[#B9A7F0]', 'text-[#1E1E2E]');
+      activeNav.classList.remove('text-slate-600');
+    }
+
+    async function parseTranscriptText(text, lang) {
+      const res = await fetch('/api/parse', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ transcript: text, language: lang || document.getElementById('langSelect').value })
+      });
+      const data = await res.json();
+      
+      const replyText = document.getElementById('replyText');
+      const ambCard = document.getElementById('ambiguousCard');
+      const prodCard = document.getElementById('matchedProductCard');
+      
+      ambCard.classList.add('hidden');
+      prodCard.classList.add('hidden');
+
+      if (data.intent === 'AMBIGUOUS_PRODUCT') {
+        ambCard.classList.remove('hidden');
+        document.getElementById('ambiguousQuestion').textContent = data.entities.clarificationPrompt;
+        document.getElementById('ambiguousOptions').innerHTML = data.entities.ambiguousChoices.map(opt => `
+          <button onclick="resolveAmbiguous('${opt.resolvedId}')" class="w-full min-h-[48px] p-3 rounded-2xl bg-white border border-amber-300 text-left flex items-center justify-between hover:bg-amber-50 transition">
+            <div>
+              <div class="text-xs font-extrabold text-[#1E1E2E]">${opt.label}</div>
+              <div class="text-[11px] text-slate-600">${opt.detail}</div>
+            </div>
+            <span class="text-xs font-bold text-purple-900">Select</span>
+          </button>
+        `).join('');
+        replyText.textContent = data.entities.clarificationPrompt;
+        speakAloud(data.entities.clarificationPrompt);
+      } else if (data.intent === 'PRODUCT_QUERY') {
+        const prod = productsData.find(p => p.id === data.entities.matchedProductId);
+        if (prod) {
+          prodCard.classList.remove('hidden');
+          document.getElementById('matchedEmoji').textContent = prod.emoji;
+          document.getElementById('matchedName').textContent = prod.standardName;
+          document.getElementById('matchedPrice').textContent = `${prod.category} • ${prod.unitPrice}`;
+          const reply = `${prod.standardName} — ${prod.unitPrice}.`;
+          replyText.textContent = reply;
+          speakAloud(reply);
+        }
+      } else if (data.intent === 'ADD_UDHAAR' || data.intent === 'RECORD_PAYMENT') {
+        await fetch('/api/pending/stage', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            customerName: data.entities.customerName,
+            amount: data.entities.amount,
+            type: data.intent,
+            transcript: text,
+            language: data.language
+          })
+        });
+        await fetchState();
+        const msg = `Kya ${data.entities.customerName} ke khate mein ₹${data.entities.amount} ${data.intent === 'ADD_UDHAAR' ? 'udhaar jodein' : 'payment mila'}? Confirm dabayein.`;
+        replyText.textContent = msg;
+        speakAloud(msg);
+      } else {
+        replyText.textContent = data.entities.clarificationPrompt || 'Samajh nahi aaya. Dubara boliye.';
+        speakAloud(replyText.textContent);
+      }
+    }
+
+    async function resolveAmbiguous(resolvedId) {
+      const prod = productsData.find(p => p.id === resolvedId);
+      if (prod) {
+        document.getElementById('ambiguousCard').classList.add('hidden');
+        const reply = `Confirmed: ${prod.standardName} — ${prod.unitPrice}.`;
+        document.getElementById('replyText').textContent = reply;
+        speakAloud(reply);
+      }
+    }
+
+    async function confirmAction(actionId) {
+      await fetch('/api/pending/confirm', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ actionId })
+      });
+      document.getElementById('replyText').textContent = "Entry confirm ho gayi aur save ho gayi hai.";
+      speakAloud("Entry confirm ho gayi aur save ho gayi hai.");
+      await fetchState();
+    }
+
+    async function rejectAction(actionId) {
+      await fetch('/api/pending/reject', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ actionId })
+      });
+      document.getElementById('replyText').textContent = "Entry cancel kar di gayi hai.";
+      speakAloud("Entry cancel kar di gayi hai.");
+      await fetchState();
+    }
+
+    function speakAloud(text) {
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = 'hi-IN';
+        window.speechSynthesis.speak(u);
+      }
+    }
+
+    function speakRate(name, rate) {
+      const msg = `${name} ka rate hai ${rate}.`;
+      document.getElementById('replyText').textContent = msg;
+      speakAloud(msg);
+      switchTab('counter');
+    }
+
+    // Event Listeners
+    document.getElementById('parseBtn').addEventListener('click', () => {
+      const text = document.getElementById('transcriptInput').value;
+      parseTranscriptText(text);
+    });
+
+    document.getElementById('speakBtn').addEventListener('click', () => {
+      speakAloud(document.getElementById('replyText').textContent);
+    });
+
+    document.getElementById('resetBtn').addEventListener('click', async () => {
+      await fetch('/api/reset', { method: 'POST' });
+      await fetchState();
+      document.getElementById('replyText').textContent = "Demo ledger reset ho gaya hai.";
+    });
+
+    document.getElementById('stageUdhaarForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const cname = document.getElementById('formCustName').value;
+      const amount = document.getElementById('formCustAmount').value;
+      const text = `${cname} ke khate mein ${amount} udhaar daal do`;
+      document.getElementById('transcriptInput').value = text;
+      parseTranscriptText(text);
+      document.getElementById('formCustName').value = '';
+      document.getElementById('formCustAmount').value = '';
+      switchTab('counter');
+    });
+
+    document.getElementById('productSearchInput').addEventListener('input', (e) => {
+      renderCatalog(e.target.value);
+    });
+
+    // PTT Voice Handler
+    document.getElementById('pttBtn').addEventListener('click', () => {
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec) {
+        document.getElementById('demoDrawer').classList.remove('hidden');
+        return;
+      }
+      if (isListening) {
+        recognition.stop();
+        isListening = false;
+        document.getElementById('micPill').textContent = "🎙️ Mic Ready";
+        return;
+      }
+
+      recognition = new SpeechRec();
+      recognition.lang = document.getElementById('langSelect').value === 'hinglish' ? 'hi-IN' : 'hi-IN';
+      recognition.start();
+      isListening = true;
+      document.getElementById('micPill').textContent = "🎙️ Mic Active";
+
+      recognition.onresult = (e) => {
+        const text = e.results[0][0].transcript;
+        document.getElementById('transcriptInput').value = text;
+        parseTranscriptText(text);
+        isListening = false;
+        document.getElementById('micPill').textContent = "🎙️ Mic Ready";
+      };
+      recognition.onerror = () => {
+        isListening = false;
+        document.getElementById('micPill').textContent = "🎙️ Mic Ready";
+        document.getElementById('demoDrawer').classList.remove('hidden');
+      };
+    });
+
+    // Drawer Setup
+    document.getElementById('demoDrawerBtn').addEventListener('click', () => document.getElementById('demoDrawer').classList.remove('hidden'));
+    document.getElementById('openDemoBtn').addEventListener('click', () => document.getElementById('demoDrawer').classList.remove('hidden'));
+    document.getElementById('closeDemoBtn').addEventListener('click', () => document.getElementById('demoDrawer').classList.add('hidden'));
+
+    const demoContainer = document.getElementById('demoScenariosList');
+    demoContainer.innerHTML = DEMO_SCENARIOS.map(sc => `
+      <button onclick="applyDemo('${sc.transcript}', '${sc.lang}')" class="w-full min-h-[48px] p-3 rounded-2xl bg-[#EAF4FD] hover:bg-blue-100 border border-blue-200 text-left transition space-y-1">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-extrabold text-[#1E1E2E]">${sc.label}</span>
+          <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white text-[#1E1E2E] shrink-0">${sc.tag}</span>
+        </div>
+        <div class="text-xs text-slate-700">"${sc.transcript}"</div>
+      </button>
+    `).join('');
+
+    function applyDemo(text, lang) {
+      document.getElementById('transcriptInput').value = text;
+      document.getElementById('langSelect').value = lang;
+      document.getElementById('demoDrawer').classList.add('hidden');
+      switchTab('counter');
+      parseTranscriptText(text, lang);
+    }
+
+    // Init
+    fetchState();
+    renderCatalog();
+  </script>
+</body>
+</html>
