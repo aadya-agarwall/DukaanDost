@@ -1,0 +1,10 @@
+services:
+  dukaan-dost:
+    build: .
+    ports:
+      - "3000:3000"
+    environment:
+      - WISPR_API_KEY=${WISPR_API_KEY:-}
+      - LLM_API_KEY=${LLM_API_KEY:-}
+      - LLM_API_URL=${LLM_API_URL:-}
+      - LLM_MODEL=${LLM_MODEL:-}
