@@ -171,27 +171,26 @@ def extract_number(text):
             return int(val) if val.is_integer() else val
 
     tokens = re.findall(r'[a-z]+', cleaned)
-    total, current, matched = 0, 0, False
-
+    groups, total, current, in_group = [], 0, 0, False
     for tok in tokens:
         if tok in NUMBER_WORDS:
-            matched = True
+            in_group = True
             val = NUMBER_WORDS[tok]
             if val == 100:
-                current = (current if current != 0 else 1) * 100
+                current = (current or 1) * 100
             elif val == 1000:
-                current = (current if current != 0 else 1) * 1000
-                total += current
+                total += (current or 1) * 1000
                 current = 0
             else:
                 current += val
-        else:
-            if current > 0:
-                total += current
-                current = 0
-
-    total += current
-    return total if matched and total > 0 else None
+        elif in_group:
+            groups.append(total + current)
+            total = current = 0
+            in_group = False
+    if in_group:
+        groups.append(total + current)
+    groups = [g for g in groups if g > 0]
+    return max(groups) if groups else None
 
 def detect_language(text, fallback="hinglish"):
     lower = text.lower()
