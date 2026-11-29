@@ -104,7 +104,7 @@ LLM_MODEL=gpt-4o-mini
 ## 📂 Project Structure
 
 ```text
-Dukaan-Dost/
+DukaanDost/
 │
 ├── app.py                # Main Flask server, backend endpoints, & NLU rule parser
 ├── requirements.txt      # Python dependencies (Flask, Gunicorn)
