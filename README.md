@@ -1,10 +1,10 @@
-# 🛒 Dukaan Dost 
+# Dukaan Dost 
 
 **Dukaan Dost** is a voice-first, multi-lingual assistant for Indian kirana shopkeepers. It combines real-time regional speech interaction, smart product alias lookups, and a safety-gated *Udhaar* (ledger) management system. 
 
 ---
 
-## 🌟 Key Features
+## Key Features
 
 1. **Mobile-First 4-Tab Navigation:**
    * **Counter:** Real-time push-to-talk voice interface, editable transcripts, response cards, and pending entry confirmations.
@@ -23,7 +23,7 @@
 
 ---
 
-## 🚀 Quick Start Guide
+## Quick Start Guide
 
 ### Prerequisites
 * Python 3.9 or higher
@@ -70,7 +70,7 @@ Open **`http://localhost:3000`** in your browser.
 
 ---
 
-## 🔑 Environment & API Key Configuration
+## Environment & API Key Configuration
 
 Copy `.env.example` to create your custom `.env` file in the root folder:
 
@@ -97,7 +97,7 @@ LLM_MODEL=gpt-4o-mini
 * **Wispr Flow Key (`WISPR_API_KEY`):**
   * Wispr Flow Developer API (`platform-api.wisprflow.ai`) access is generated from [platform.wisprflow.ai](https://platform.wisprflow.ai).
 
-> 💡 **Note:** If `.env` is left empty or keys are missing, the app automatically runs in **Zero-Key Local Mode**, ensuring 100% functionality and zero crash risks during demos.
+>**Note:** If `.env` is left empty or keys are missing, the app automatically runs in **Zero-Key Local Mode**, ensuring 100% functionality and zero crash risks during demos.
 
 ---
 
@@ -117,7 +117,7 @@ DukaanDost/
 
 ---
 
-## 🛡️ Security & Privacy Core Principles
+## Security & Privacy Core Principles
 
 1. **Local-First Privacy:** Voice audio remains in the browser or inside the local Flask session. Financial ledgers are stored locally in memory or local storage.
 2. **Manual DB Gate:** Structured intents (`ADD_UDHAAR`, `RECORD_PAYMENT`) require explicit manual confirmation before committing to customer balances.
@@ -125,7 +125,7 @@ DukaanDost/
 
 ---
 
-## 🛠️ API Reference
+## API Reference
 
 * `GET /api/state` — Retrieves global application state (today's totals, customer ledgers, pending actions, activity feed).
 * `POST /api/parse` — Accepts `{ transcript, language }` and returns extracted intent, entities, and confidence.
